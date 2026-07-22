@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: 'Cinzel', Cambria, Georgia, serif;
+  --font-body: 'EB Garamond', Georgia, serif;
+  --font-utility: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+}
+
+* {
+  border-color: theme('colors.hairline');
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background: linear-gradient(180deg, #18191b 0%, #0e0e10 55%, #08090a 100%) fixed;
+  color: #eef0f2;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(154, 164, 178, 0.35);
+  color: #eef0f2;
+}
+
+/* Keyboard focus — visible, deliberate, on-brand. Never suppressed. */
+:focus-visible {
+  outline: 1px solid #d7dee6;
+  outline-offset: 3px;
+}
+
+/* Thin, quiet scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0e0e10;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(154, 164, 178, 0.25);
+  border: 2px solid #0e0e10;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(215, 222, 230, 0.4);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-body {
+  font-family: var(--font-body);
+}
+.font-utility {
+  font-family: var(--font-utility);
+}
+
+/* Reveal-on-scroll primitive — see components/layout/RevealOnScroll.tsx */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Site-wide animated custom cursor. Native `cursor: url()` can't animate,
+   so the visual is a real DOM element (components/layout/CustomCursor.tsx);
+   this just hides the OS cursor on devices where that follower makes sense. */
+@media (pointer: fine) {
+  body,
+  a,
+  button,
+  [role='button'],
+  input,
+  textarea,
+  select,
+  label {
+    cursor: none;
+  }
+}
+
+.cursor-pulse {
+  animation: cursor-pulse 2.6s ease-in-out infinite;
+  transition: transform 0.15s ease-out;
+}
+.custom-cursor {
+  transition: opacity 0.2s ease-out;
+}
+.custom-cursor.cursor-active .cursor-pulse {
+  transform: scale(0.8);
+}
+
+@keyframes cursor-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-pulse {
+    animation: none !important;
+    transform: scale(1) !important;
+  }
+}
+
+/* Hero centerpiece: floating mark + water-ripple rings beneath it */
+.float-mark {
+  animation: float-bob 5s ease-in-out infinite;
+}
+@keyframes float-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.ripple-ring {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: ripple-pulse 4.8s ease-out infinite;
+}
+.ripple-ring:nth-child(1) { animation-delay: 0s; }
+.ripple-ring:nth-child(2) { animation-delay: 0.95s; }
+.ripple-ring:nth-child(3) { animation-delay: 1.9s; }
+.ripple-ring:nth-child(4) { animation-delay: 2.85s; }
+.ripple-ring:nth-child(5) { animation-delay: 3.8s; }
+
+@keyframes ripple-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-mark {
+    animation: none !important;
+    transform: none !important;
+  }
+  .ripple-ring {
+    animation: none !important;
+    transform: scale(1) !important;
+  }
+  .ripple-ring:nth-child(1) { opacity: 0.55 !important; }
+  .ripple-ring:nth-child(2) { opacity: 0.42 !important; }
+  .ripple-ring:nth-child(3) { opacity: 0.3 !important; }
+  .ripple-ring:nth-child(4) { opacity: 0.18 !important; }
+  .ripple-ring:nth-child(5) { opacity: 0.09 !important; }
+}
+.draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  pathLength: 1;
+  animation: draw-line 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
