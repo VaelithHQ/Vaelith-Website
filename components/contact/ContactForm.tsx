@@ -7,38 +7,48 @@ import { Button } from '@/components/ui/Button';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
+// Set in Vercel → Settings → Environment Variables (and .env.local for dev).
+// Must be NEXT_PUBLIC_ since the browser submits directly to Formspree —
+// there's no backend involved anymore.
+const FORMSPREE_ENDPOINT = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT;
+
 export function ContactForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (!FORMSPREE_ENDPOINT) {
+      setStatus('error');
+      setErrorMsg('Form is not connected yet — missing NEXT_PUBLIC_FORMSPREE_ENDPOINT.');
+      return;
+    }
+
     setStatus('submitting');
     setErrorMsg('');
 
     const form = e.currentTarget;
-    const data = {
-      name: (form.elements.namedItem('name') as HTMLInputElement).value,
-      email: (form.elements.namedItem('email') as HTMLInputElement).value,
-      message: (form.elements.namedItem('message') as HTMLTextAreaElement).value,
-    };
 
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
       });
-      const json = await res.json();
 
-      if (!res.ok) {
-        setStatus('error');
-        setErrorMsg(json.error || 'Something went wrong. Please try again.');
+      if (res.ok) {
+        setStatus('success');
+        form.reset();
         return;
       }
 
-      setStatus('success');
-      form.reset();
+      const json = await res.json().catch(() => null);
+      const message =
+        json?.errors?.map((err: { message: string }) => err.message).join(', ') ||
+        'Something went wrong. Please try again.';
+      setStatus('error');
+      setErrorMsg(message);
     } catch {
       setStatus('error');
       setErrorMsg("Couldn't reach the server. Please try again in a moment.");
